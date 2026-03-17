@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRMaaS — 폭염 리스크 관리 플랫폼</title>
+<style>
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-1Thin.woff2') format('woff2');font-weight:100;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-2ExtraLight.woff2') format('woff2');font-weight:200;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-3Light.woff2') format('woff2');font-weight:300;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');font-weight:400;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');font-weight:500;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap;}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2');font-weight:900;font-display:swap;}
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#08090D;--s1:#0F1117;--s2:#161920;--s3:#1E2128;--bd:#252930;
+  --rc:#FF1744;--ra:#FF4444;--rw:#FF8C42;--rn:#F5C542;--rs:#00E5A0;
+  --blue:#00B4FF;--purple:#7B61FF;--mu:rgba(255,255,255,.42);
+  --fn:'Paperozi','Paperozi',sans-serif;--fm:'Paperozi',monospace;
+}
+body{background:var(--bg);color:#fff;font-family:var(--fn);height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:13px;}
+
+/* ─ TOPBAR ─ */
+.topbar{height:56px;background:rgba(8,9,13,.96);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 16px;gap:14px;flex-shrink:0;z-index:100;backdrop-filter:blur(8px);}
+.logo{display:flex;flex-direction:column;gap:1px;padding-right:14px;border-right:1px solid var(--bd);}
+.logo-m{font-size:18px;font-weight:800;color:var(--blue);letter-spacing:-0.5px;line-height:1;}
+.logo-s{font-size:9.5px;color:var(--mu);letter-spacing:.2px;}
+.nav{display:flex;gap:0;margin-left:10px;}
+.ntab{padding:6px 16px;font-size:12px;font-weight:500;cursor:pointer;color:var(--mu);transition:.15s;position:relative;white-space:nowrap;}
+.ntab::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:transparent;transition:.15s;}
+.ntab.on{color:#fff;}
+.ntab.on::after{background:var(--blue);}
+.ntab:hover:not(.on){color:rgba(255,255,255,.75);}
+.nbadge{background:rgba(245,197,66,.15);color:#F5C542;font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;border:1px solid rgba(245,197,66,.25);}
+.tbr{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.clkwrap{text-align:right;}
+.clkdate{font-size:9px;color:var(--mu);font-family:var(--fm);}
+.clktime{font-size:15px;font-weight:600;font-family:var(--fm);line-height:1.2;letter-spacing:.5px;}
+.wbox{display:flex;align-items:center;gap:6px;background:rgba(255,23,68,.08);border:1px solid rgba(255,23,68,.2);padding:5px 12px;border-radius:20px;cursor:pointer;}
+.wtemp{font-family:var(--fm);font-size:12px;font-weight:600;color:#FF6B6B;}
+.wbadge{background:var(--rc);color:#fff;font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:8px;animation:pulse-badge 1.5s infinite;}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.5}}
+.bico{position:relative;cursor:pointer;color:var(--mu);font-size:15px;padding:6px;}
+.bdot{position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--rc);border-radius:50%;border:1.5px solid var(--bg);}
+.uavt{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#00B4FF,#7B61FF);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;cursor:pointer;}
+
+/* ─ MAIN GRID ─ */
+.mg{flex:1;display:grid;grid-template-columns:22% 1fr 28%;overflow:hidden;min-height:0;}
+
+/* ─ PANEL BASE (add padding so cards float inside) ─ */
+.lp{border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;padding:8px;gap:7px;background:var(--bg);}
+.cp{display:flex;flex-direction:column;overflow:hidden;position:relative;padding:8px;gap:7px;background:var(--bg);}
+.rp{border-left:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;padding:8px;gap:7px;background:var(--bg);}
+.bp{height:162px;border-top:1px solid var(--bd);display:grid;grid-template-columns:68% 32%;flex-shrink:0;background:var(--bg);padding:8px;gap:7px;}
+
+/* ─ CARD BASE (shared by all section cards) ─ */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;transition:border-color .15s;}
+.card:hover{border-color:rgba(255,255,255,.12);}
+
+/* ─ SECTION HEADER (inside cards — has inner separator) ─ */
+.sh{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.9px;padding:9px 13px 8px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+
+/* ─ KPI SECTION ─ */
+.kpis{display:flex;flex-direction:column;gap:6px;padding:9px;flex-shrink:0;}
+.kc{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;position:relative;overflow:hidden;transition:.15s;}
+.kc:hover{border-color:rgba(255,255,255,.15);}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:10px 10px 0 0;}
+.kc.cr::before{background:linear-gradient(90deg,var(--rc),#FF4488);}
+.kc.cw::before{background:linear-gradient(90deg,var(--rw),var(--rn));}
+.kc.cn::before{background:linear-gradient(90deg,var(--rn),var(--rw));}
+.kc.cs::before{background:linear-gradient(90deg,var(--rs),#00B4FF);}
+.krow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.klb{font-size:9.5px;color:rgba(255,255,255,.38);font-weight:500;margin-bottom:3px;letter-spacing:.2px;}
+.kv{font-family:var(--fm);font-size:30px;font-weight:700;line-height:1;}
+.kv.cr{color:var(--rc);}
+.kv.cw{color:var(--rw);}
+.kv.cn{color:var(--rn);}
+.kv.cs{color:var(--rs);}
+.ksub{font-size:8.5px;color:rgba(255,255,255,.22);margin-top:2px;}
+/* risk legend rows */
+.rl{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
+.rrow{display:flex;align-items:center;gap:5px;font-size:8.5px;}
+.rdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+/* thermo */
+.ttrack{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:6px;position:relative;}
+.tfill{height:100%;border-radius:3px;background:linear-gradient(90deg,#F5C542 0%,#FF8C42 45%,#FF4444 70%,#FF1744 100%);width:0%;transition:width 1.6s ease-out;}
+.ttick{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6);}
+.tmarks{display:flex;justify-content:space-between;margin-top:2px;}
+.tm{font-family:var(--fm);font-size:7.5px;color:rgba(255,255,255,.18);}
+/* gauge semi */
+.gsm{position:relative;width:70px;height:42px;flex-shrink:0;}
+/* circular ring */
+.cprog{position:relative;width:58px;height:58px;flex-shrink:0;}
+.cprog svg{transform:rotate(-90deg);}
+.cpc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+/* link btn */
+.lbtn{font-size:8.5px;color:var(--blue);cursor:pointer;margin-top:5px;display:inline-flex;align-items:center;gap:3px;}
+.lbtn:hover{text-decoration:underline;}
+
+/* ─ SITE LIST ─ */
+.sls{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+.slhdr{padding:6px 9px 7px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--bd);}
+.srch{flex:1;background:var(--s3);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;font-size:10.5px;color:#fff;outline:none;font-family:var(--fn);}
+.srch::placeholder{color:rgba(255,255,255,.2);}
+.ssort{background:var(--s3);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;font-size:9px;color:var(--mu);cursor:pointer;white-space:nowrap;}
+.sl{flex:1;overflow-y:auto;padding:6px 7px 7px;}
+.sl::-webkit-scrollbar{width:2px;}
+.sl::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
+.si{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:.12s;border-left:3px solid transparent;margin-bottom:2px;}
+.si:hover{background:var(--s3);}
+.si.on{background:var(--s3);border-left-color:var(--blue);}
+.sbar{width:3px;height:26px;border-radius:2px;flex-shrink:0;}
+.sinf{flex:1;min-width:0;}
+.sn{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sloc{font-size:8.5px;color:rgba(255,255,255,.35);}
+.sbadge{font-size:8px;font-weight:700;padding:2px 6px;border-radius:5px;flex-shrink:0;white-space:nowrap;}
+.swbgt{font-family:var(--fm);font-size:10px;font-weight:600;flex-shrink:0;text-align:right;}
+.sarr{font-size:10px;color:rgba(255,255,255,.25);flex-shrink:0;}
+
+/* ─ MAP header inside card ─ */
+.mh{padding:9px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd);flex-wrap:wrap;flex-shrink:0;}
+.mh-title{display:flex;flex-direction:column;}
+.mht{font-size:13px;font-weight:700;}
+.mhs{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.5px;font-family:var(--fm);}
+.pills{display:flex;gap:4px;}
+.pill{padding:3px 10px;border-radius:20px;font-size:9.5px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:rgba(255,255,255,.38);transition:.13s;}
+.pill.on{background:rgba(0,180,255,.1);border-color:rgba(0,180,255,.5);color:var(--blue);}
+.pill:hover:not(.on){border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7);}
+.mc{flex:1;position:relative;overflow:hidden;background:#08090D;border-radius:0 0 12px 12px;}
+
+/* ─ MAP LEGEND ─ */
+.mleg{position:absolute;bottom:14px;left:14px;background:rgba(8,9,13,.88);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 11px;z-index:20;}
+.mleg-t{font-size:8.5px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.5px;margin-bottom:5px;}
+.lgbar{width:160px;height:7px;border-radius:4px;background:linear-gradient(90deg,#00E5A0,#F5C542,#FF8C42,#FF4444,#FF1744);margin-bottom:3px;}
+.lgmarks{display:flex;justify-content:space-between;}
+.lgm{font-size:7.5px;color:rgba(255,255,255,.3);font-family:var(--fm);}
+
+/* ─ WORKER BADGE ─ */
+.wkbadge{position:absolute;top:10px;right:10px;background:rgba(8,9,13,.88);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 11px;z-index:20;text-align:right;}
+
+/* ─ SITE POPUP ─ */
+.spop{position:absolute;background:#0F1117;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;min-width:220px;z-index:50;box-shadow:0 16px 48px rgba(0,0,0,.8);display:none;animation:popIn .2s ease-out;}
+@keyframes popIn{from{opacity:0;transform:scale(.93) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.spop.vis{display:block;}
+.sptop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.spbadge{font-size:8.5px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.spname{font-size:12px;font-weight:700;margin-top:2px;}
+.spco{font-size:9px;color:rgba(255,255,255,.4);}
+.spcls{font-size:14px;color:rgba(255,255,255,.35);cursor:pointer;padding:2px 5px;transition:.13s;}
+.spcls:hover{color:#fff;}
+.spgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;}
+.spstat{background:var(--s3);border-radius:6px;padding:6px 7px;text-align:center;}
+.spsv{font-family:var(--fm);font-size:13px;font-weight:700;}
+.spsn{font-size:8px;color:rgba(255,255,255,.35);margin-top:1px;}
+.spchart{margin-top:10px;background:var(--s2);border-radius:7px;padding:8px;border:1px solid var(--bd);}
+.spchecks{margin-top:8px;}
+.spchk{display:flex;align-items:flex-start;gap:6px;font-size:9px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.spchk:last-child{border-bottom:none;}
+.spci{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;margin-top:1px;}
+.spacts{display:flex;gap:5px;margin-top:10px;}
+.spact{flex:1;padding:5px;border-radius:6px;font-size:8.5px;font-weight:600;text-align:center;cursor:pointer;border:1px solid var(--bd);color:rgba(255,255,255,.55);transition:.13s;}
+.spact:hover{background:var(--s3);color:#fff;border-color:rgba(255,255,255,.25);}
+.spact.main{background:rgba(0,180,255,.1);border-color:rgba(0,180,255,.4);color:var(--blue);}
+
+/* ─ RIGHT PANEL CARDS ─ */
+.af-sec{flex:0 0 calc(38% - 5px);display:flex;flex-direction:column;overflow:hidden;}
+.livdot{width:5px;height:5px;background:var(--rs);border-radius:50%;animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.1}}
+.af{flex:1;overflow-y:auto;padding:5px 8px 8px;}
+.af::-webkit-scrollbar{width:2px;}
+.af::-webkit-scrollbar-thumb{background:var(--bd);}
+.ai{display:flex;gap:6px;padding:5px 7px;border-radius:8px;margin-bottom:2px;transition:.12s;cursor:pointer;border:1px solid transparent;}
+.ai:hover{background:var(--s2);border-color:var(--bd);}
+.ai.new{animation:aflash .9s ease-out;}
+@keyframes aflash{0%{background:rgba(255,23,68,.15)}100%{background:transparent}}
+.atime{font-family:var(--fm);font-size:8px;color:rgba(255,255,255,.2);flex-shrink:0;padding-top:2px;width:32px;}
+.abg{font-size:8px;font-weight:700;padding:1px 5px;border-radius:5px;flex-shrink:0;white-space:nowrap;align-self:flex-start;margin-top:1px;}
+.acon{flex:1;min-width:0;}
+.asite{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.amsg{font-size:8.5px;color:rgba(255,255,255,.38);margin-top:1px;line-height:1.4;}
+.abtn{font-size:7.5px;color:var(--blue);border:1px solid rgba(0,180,255,.25);border-radius:5px;padding:2px 6px;white-space:nowrap;flex-shrink:0;align-self:center;cursor:pointer;transition:.12s;}
+.abtn:hover{background:rgba(0,180,255,.1);}
+
+/* ─ TOP 5 CARD ─ */
+.t5s{flex:0 0 calc(24% - 4px);display:flex;flex-direction:column;overflow:hidden;}
+.t5hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 13px 7px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.t5title{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;}
+.t5wc{font-size:9px;color:rgba(255,255,255,.3);}
+.t5b{flex:1;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-around;}
+.t5i{display:flex;align-items:center;gap:6px;}
+.t5n{font-size:9px;color:rgba(255,255,255,.45);width:74px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.t5tr{flex:1;height:11px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.t5f{height:100%;border-radius:3px;width:0%;transition:width 1.2s cubic-bezier(.34,1.1,.64,1);}
+.t5v{font-family:var(--fm);font-size:9.5px;font-weight:700;width:38px;text-align:right;flex-shrink:0;}
+
+/* ─ TREND CARD ─ */
+.trnd{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+.trndh{padding:9px 13px 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.trndtitle{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;}
+.cw{flex:1;position:relative;min-height:0;padding:4px 10px 8px;}
+
+/* ─ BOTTOM CARDS ─ */
+.tls{display:flex;flex-direction:column;overflow:hidden;}
+.tlhdr{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.tll{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.7px;}
+.ssite-sel{background:var(--s3);border:1px solid var(--bd);border-radius:6px;padding:3px 8px;font-size:9px;color:rgba(255,255,255,.55);cursor:pointer;font-family:var(--fn);}
+.dzone{font-size:8px;color:rgba(255,68,68,.7);background:rgba(255,68,68,.08);padding:2px 8px;border-radius:4px;margin-left:auto;border:1px solid rgba(255,68,68,.15);}
+.thl{display:flex;margin-left:75px;gap:2px;padding:5px 13px 3px;}
+.thrl{flex:1;font-family:var(--fm);font-size:7px;color:rgba(255,255,255,.18);text-align:center;}
+.tg{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0;padding:0 13px 7px;}
+.trow{display:flex;align-items:center;gap:2px;}
+.tsn{font-size:7.5px;width:75px;flex-shrink:0;color:rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tcs{flex:1;display:flex;gap:2px;}
+.tc{flex:1;height:16px;border-radius:3px;cursor:pointer;transition:filter .12s,transform .12s;}
+.tc:hover{filter:brightness(1.5);transform:scaleY(1.1);}
+.recs{display:flex;flex-direction:column;overflow:hidden;}
+.recs-inner{flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto;padding:9px 11px;}
+.rh{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;}
+.rc{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;border-left:3px solid;}
+.rc.cr{border-left-color:var(--rc);}
+.rc.cw{border-left-color:var(--rw);}
+.rc.cn{border-left-color:var(--rn);}
+.rt{font-family:var(--fm);font-size:10px;font-weight:600;}
+.rm{font-size:8.5px;color:rgba(255,255,255,.4);margin-top:2px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-m">CRMaaS</div>
+    <div class="logo-s">폭염 리스크 관리 플랫폼</div>
+  </div>
+  <div class="nav">
+    <div class="ntab on">전사 현황</div>
+    <div class="ntab">현장 관리 <span style="background:rgba(0,180,255,.12);color:var(--blue);font-size:7.5px;padding:1px 5px;border-radius:4px;vertical-align:middle;">0.5</span></div>
+    <div class="ntab">컴플라이언스 <span class="nbadge">법정기록</span></div>
+  </div>
+  <div class="tbr">
+    <div class="clkwrap">
+      <div class="clkdate" id="clkdate">2025.08.04 MON</div>
+      <div class="clktime" id="clktime">14:32:07</div>
+    </div>
+    <div class="wbox">
+      <span style="font-size:11px;color:#FF6B6B;">🌡</span>
+      <span class="wtemp">38.2°C</span>
+      <span class="wbadge">위험</span>
+    </div>
+    <div class="bico">🔔<div class="bdot"></div></div>
+    <div class="uavt">KW</div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="mg">
+
+<!-- ─ LEFT PANEL ─ -->
+<div class="lp">
+  <div class="card" style="flex-shrink:0;">
+    <div class="kpis">
+
+    <!-- KPI 1: 현재 위험 현장 -->
+    <div class="kc cr">
+      <div class="krow">
+        <div style="flex:1;">
+          <div class="klb">현재 위험 현장</div>
+          <div class="kv cr" id="k1">0</div>
+          <div class="ksub">전체 47개 현장 중 반영</div>
+          <div class="rl">
+            <div class="rrow"><div class="rdot" style="background:#FF1744;"></div><span style="color:rgba(255,255,255,.38);">위험 빨강</span><span style="margin-left:auto;font-family:var(--fm);font-size:8px;color:#FF1744;">7</span></div>
+            <div class="rrow"><div class="rdot" style="background:#FF8C42;"></div><span style="color:rgba(255,255,255,.38);">경고 주황</span><span style="margin-left:auto;font-family:var(--fm);font-size:8px;color:#FF8C42;">8</span></div>
+            <div class="rrow"><div class="rdot" style="background:#F5C542;"></div><span style="color:rgba(255,255,255,.38);">주의 노랑</span><span style="margin-left:auto;font-family:var(--fm);font-size:8px;color:#F5C542;">12</span></div>
+            <div class="rrow"><div class="rdot" style="background:#00E5A0;"></div><span style="color:rgba(255,255,255,.38);">관심 초록</span><span style="margin-left:auto;font-family:var(--fm);font-size:8px;color:#00E5A0;">15</span></div>
+          </div>
+        </div>
+        <canvas id="donut" width="66" height="66"></canvas>
+      </div>
+    </div>
+
+    <!-- KPI 2: 실시간 평균 체감온도 -->
+    <div class="kc cw">
+      <div class="klb">실시간 평균 체감온도</div>
+      <div style="display:flex;align-items:baseline;gap:4px;">
+        <div class="kv cw" id="k2">0</div><span style="font-size:16px;color:var(--rw);font-weight:600;">°C</span>
+      </div>
+      <div class="ksub">전국 현장 평균 체감온도 (WBGT)</div>
+      <div class="ttrack" style="margin-top:7px;">
+        <div class="tfill" id="thfill"></div>
+        <div class="ttick" id="thtick"></div>
+      </div>
+      <div class="tmarks">
+        <span class="tm" style="color:#F5C542;">#F5C542</span>
+        <span class="tm" style="color:#FF8C42;">#FF8C2</span>
+        <span class="tm" style="color:#FF1744;">#FF1744</span>
+      </div>
+    </div>
+
+    <!-- KPI 3: 온열질환 리스크 지수 -->
+    <div class="kc cn">
+      <div class="klb">오늘 온열질환 리스크 지수</div>
+      <div class="krow" style="align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="display:inline-flex;align-items:center;gap:5px;margin-bottom:5px;">
+            <span style="background:#FF4444;color:#fff;font-size:9px;font-weight:800;padding:2px 9px;border-radius:12px;">HIGH</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+            <div><div class="ksub">최고기온</div><div style="font-family:var(--fm);font-size:11px;font-weight:700;color:#FF8C42;">38°C</div></div>
+            <div><div class="ksub">습도</div><div style="font-family:var(--fm);font-size:11px;font-weight:700;color:#FF8C42;">72%</div></div>
+            <div><div class="ksub">체감</div><div style="font-family:var(--fm);font-size:11px;font-weight:700;color:#FF4444;">41°C</div></div>
+          </div>
+          <canvas id="barchart" width="110" height="40"></canvas>
+          <div style="font-size:7.5px;color:rgba(255,255,255,.22);margin-top:1px;text-align:right;">Date + count</div>
+        </div>
+        <canvas id="gauge" width="72" height="72" style="flex-shrink:0;margin-top:4px;"></canvas>
+      </div>
+    </div>
+
+    <!-- KPI 4: 법정기록 완료율 -->
+    <div class="kc cs">
+      <div class="krow">
+        <div style="flex:1;">
+          <div class="klb">법정기록 완료율</div>
+          <div class="kv cs" id="k4">0%</div>
+          <div class="ksub">오늘 폭염 작업 기록 완료율</div>
+          <div class="ksub" id="k4sub" style="margin-top:2px;">47개 현장 중 0개 기록 완료</div>
+          <div class="lbtn" id="k4btn">3개 미완료 현장 보기 →</div>
+        </div>
+        <div class="cprog">
+          <svg width="58" height="58" viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="23" fill="none" stroke="#1E2128" stroke-width="5.5"/>
+            <circle cx="29" cy="29" r="23" fill="none" stroke="url(#ringGrad)" stroke-width="5.5"
+              stroke-dasharray="144.5" stroke-dashoffset="144.5" stroke-linecap="round"
+              id="cring" style="transition:stroke-dashoffset 1.8s cubic-bezier(.34,1.1,.64,1);"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00E5A0"/>
+                <stop offset="100%" stop-color="#00B4FF"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="cpc">
+            <div style="font-family:var(--fm);font-size:10px;font-weight:700;color:#00E5A0;" id="cpct">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /kpis -->
+  </div><!-- /card: KPI -->
+
+  <!-- SITE LIST -->
+  <div class="card sls">
+    <div class="sh">현장 목록 <span style="font-size:9px;font-family:var(--fm);color:rgba(255,255,255,.22);">SITE LIST</span>
+      <span style="margin-left:auto;font-family:var(--fm);font-size:8.5px;color:var(--blue);">47</span>
+    </div>
+    <div class="slhdr">
+      <input class="srch" type="text" placeholder="현장 검색..." id="srch">
+      <div class="ssort">Sort lot ↓</div>
+    </div>
+    <div class="sl" id="slist"></div>
+  </div>
+</div>
+
+<!-- ─ CENTER PANEL (MAP) ─ -->
+<div class="cp">
+  <div class="card" style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;">
+    <div class="mh">
+    <div class="mh-title">
+      <div class="mht">전국 폭염 히트맵</div>
+      <div class="mhs">KOREA HEATMAP</div>
+    </div>
+    <div class="pills" id="fpills" style="margin-left:auto;">
+      <div class="pill on" data-f="all">전체 현장</div>
+      <div class="pill" data-f="제조">제조업</div>
+      <div class="pill" data-f="건설">건설</div>
+      <div class="pill" data-f="물류">물류</div>
+    </div>
+    <div class="pills" id="tpills">
+      <div class="pill on">현재</div>
+      <div class="pill">예보 +3H</div>
+      <div class="pill">예보 +6H</div>
+    </div>
+  </div>
+
+  <div class="mc" id="mcon">
+    <!-- ─ KOREA HEATMAP SVG ─ -->
+    <svg id="koreasvg" style="position:absolute;width:100%;height:100%;top:0;left:0;" viewBox="0 0 540 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Grid pattern -->
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0L0 0 0 40" fill="none" stroke="rgba(37,41,48,.6)" stroke-width=".5"/>
+        </pattern>
+        <!-- Clip path for peninsula -->
+        <clipPath id="peninsulaClip">
+          <path id="peninsulaPath" d="
+            M178,28 L200,24 L230,22 L260,22 L290,24 L320,26 L350,28 L380,32 L408,38
+            L426,52 L438,72 L446,94 L450,116 L452,138 L452,158 L450,178 L448,198
+            L450,215 L454,232 L456,248 L455,264 L452,280 L448,295 L446,308 L448,322
+            L452,334 L454,348 L450,360 L444,372 L436,382 L426,390 L416,396 L406,400
+            L396,406 L388,414 L382,422 L376,430 L368,436 L356,440 L346,444 L336,448
+            L324,450 L312,452 L300,454 L288,452 L276,448 L264,444 L252,442 L240,444
+            L228,446 L216,444 L204,440 L192,434 L180,426 L170,416 L162,406 L154,394
+            L148,380 L142,364 L138,348 L134,330 L130,312 L126,292 L122,272 L118,252
+            L116,232 L115,212 L115,190 L116,170 L116,148 L115,126 L112,106 L108,86
+            L106,68 L110,52 L122,40 L140,32 L160,28 Z"/>
+        </clipPath>
+        <!-- Sea gradient bg -->
+        <radialGradient id="seaBg" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="rgba(0,60,100,0.06)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+        <!-- Heat zones - radial gradients -->
+        <radialGradient id="h1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,23,68,0.92)"/>
+          <stop offset="40%" stop-color="rgba(255,68,68,0.72)"/>
+          <stop offset="100%" stop-color="rgba(255,140,66,0)"/>
+        </radialGradient>
+        <radialGradient id="h2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,23,68,0.85)"/>
+          <stop offset="45%" stop-color="rgba(255,100,50,0.6)"/>
+          <stop offset="100%" stop-color="rgba(255,140,66,0)"/>
+        </radialGradient>
+        <radialGradient id="h3" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,140,66,0.78)"/>
+          <stop offset="50%" stop-color="rgba(245,197,66,0.45)"/>
+          <stop offset="100%" stop-color="rgba(245,197,66,0)"/>
+        </radialGradient>
+        <radialGradient id="h4" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,68,68,0.7)"/>
+          <stop offset="50%" stop-color="rgba(255,140,66,0.4)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+        <radialGradient id="h5" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,140,66,0.6)"/>
+          <stop offset="60%" stop-color="rgba(245,197,66,0.3)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+        <radialGradient id="h6" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,40,80,0.75)"/>
+          <stop offset="40%" stop-color="rgba(255,80,40,0.5)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Sea background -->
+      <rect width="540" height="660" fill="url(#grid)"/>
+      <rect width="540" height="660" fill="url(#seaBg)"/>
+
+      <!-- Sea labels -->
+      <text x="52" y="340" fill="rgba(0,140,220,0.07)" font-size="16" font-family="serif" font-style="italic" letter-spacing="4">서 해</text>
+      <text x="462" y="280" fill="rgba(0,140,220,0.07)" font-size="16" font-family="serif" font-style="italic" letter-spacing="4">동 해</text>
+      <text x="240" y="550" fill="rgba(0,140,220,0.07)" font-size="14" font-family="serif" font-style="italic" letter-spacing="3">남 해</text>
+
+      <!-- 38th parallel -->
+      <line x1="106" y1="28" x2="430" y2="28" stroke="rgba(0,180,255,0.1)" stroke-width=".8" stroke-dasharray="6,5"/>
+      <text x="436" y="31" fill="rgba(0,180,255,0.18)" font-size="8" font-family="monospace">38°N</text>
+
+      <!-- ─ PENINSULA BASE (dark fill) ─ -->
+      <path d="M178,28 L200,24 L230,22 L260,22 L290,24 L320,26 L350,28 L380,32 L408,38
+               L426,52 L438,72 L446,94 L450,116 L452,138 L452,158 L450,178 L448,198
+               L450,215 L454,232 L456,248 L455,264 L452,280 L448,295 L446,308 L448,322
+               L452,334 L454,348 L450,360 L444,372 L436,382 L426,390 L416,396 L406,400
+               L396,406 L388,414 L382,422 L376,430 L368,436 L356,440 L346,444 L336,448
+               L324,450 L312,452 L300,454 L288,452 L276,448 L264,444 L252,442 L240,444
+               L228,446 L216,444 L204,440 L192,434 L180,426 L170,416 L162,406 L154,394
+               L148,380 L142,364 L138,348 L134,330 L130,312 L126,292 L122,272 L118,252
+               L116,232 L115,212 L115,190 L116,170 L116,148 L115,126 L112,106 L108,86
+               L106,68 L110,52 L122,40 L140,32 L160,28 Z"
+        fill="#0D0F15" stroke="rgba(50,58,72,0.8)" stroke-width="1.5"/>
+
+      <!-- ─ HEAT OVERLAY (clipped to peninsula) ─ -->
+      <g clip-path="url(#peninsulaClip)">
+        <!-- Gyeongnam/Ulsan/Pohang - 최고 위험 -->
+        <ellipse cx="400" cy="320" rx="90" ry="105" fill="url(#h1)"/>
+        <!-- Daejeon/Chungcheong 중부 -->
+        <ellipse cx="285" cy="220" rx="85" ry="95" fill="url(#h4)"/>
+        <!-- Seoul/Gyeonggi 수도권 -->
+        <ellipse cx="235" cy="130" rx="80" ry="85" fill="url(#h3)"/>
+        <!-- Busan/경남 최남단 -->
+        <ellipse cx="390" cy="400" rx="70" ry="65" fill="url(#h2)"/>
+        <!-- Jeonbuk/전북 -->
+        <ellipse cx="195" cy="310" rx="75" ry="80" fill="url(#h5)"/>
+        <!-- 포항/경북 east -->
+        <ellipse cx="435" cy="240" rx="60" ry="80" fill="url(#h6)"/>
+      </g>
+
+      <!-- ─ REGIONAL BORDERS (subtle) ─ -->
+      <g fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1">
+        <!-- 경기/강원 boundary -->
+        <line x1="290" y1="60" x2="300" y2="150"/>
+        <!-- 충청/전라 boundary -->
+        <line x1="150" y1="280" x2="290" y2="300"/>
+        <!-- 경상/전라 boundary -->
+        <line x1="250" y1="320" x2="380" y2="290"/>
+        <!-- 충청 horizontal -->
+        <line x1="140" y1="215" x2="350" y2="225"/>
+      </g>
+
+      <!-- ─ PENINSULA OUTLINE on top ─ -->
+      <path d="M178,28 L200,24 L230,22 L260,22 L290,24 L320,26 L350,28 L380,32 L408,38
+               L426,52 L438,72 L446,94 L450,116 L452,138 L452,158 L450,178 L448,198
+               L450,215 L454,232 L456,248 L455,264 L452,280 L448,295 L446,308 L448,322
+               L452,334 L454,348 L450,360 L444,372 L436,382 L426,390 L416,396 L406,400
+               L396,406 L388,414 L382,422 L376,430 L368,436 L356,440 L346,444 L336,448
+               L324,450 L312,452 L300,454 L288,452 L276,448 L264,444 L252,442 L240,444
+               L228,446 L216,444 L204,440 L192,434 L180,426 L170,416 L162,406 L154,394
+               L148,380 L142,364 L138,348 L134,330 L130,312 L126,292 L122,272 L118,252
+               L116,232 L115,212 L115,190 L116,170 L116,148 L115,126 L112,106 L108,86
+               L106,68 L110,52 L122,40 L140,32 L160,28 Z"
+        fill="none" stroke="rgba(90,100,120,0.65)" stroke-width="1.2"/>
+
+      <!-- ─ WEST COAST ISLANDS ─ -->
+      <ellipse cx="100" cy="298" rx="11" ry="16" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1"/>
+      <ellipse cx="88" cy="340" rx="14" ry="9" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1"/>
+      <ellipse cx="95" cy="368" rx="9" ry="11" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1"/>
+      <ellipse cx="120" cy="428" rx="10" ry="7" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1"/>
+      <ellipse cx="160" cy="458" rx="8" ry="5" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1"/>
+
+      <!-- ─ JEJU ISLAND ─ -->
+      <ellipse cx="240" cy="580" rx="42" ry="26" fill="#0D0F15" stroke="rgba(60,70,85,.6)" stroke-width="1.2"/>
+      <ellipse cx="240" cy="580" rx="30" ry="16" fill="rgba(255,140,66,.12)"/>
+      <text x="240" y="584" fill="rgba(255,255,255,.3)" font-size="9" font-family="Paperozi,sans-serif" font-weight="400" text-anchor="middle">제주도</text>
+
+      <!-- ─ CITY LABELS ─ -->
+      <text x="228" y="122" fill="rgba(255,255,255,.22)" font-size="9" font-family="Paperozi,sans-serif" font-weight="500" text-anchor="middle">서울</text>
+      <text x="290" y="240" fill="rgba(255,255,255,.18)" font-size="8" font-family="Paperozi,sans-serif" font-weight="400" text-anchor="middle">대전</text>
+      <text x="200" y="330" fill="rgba(255,255,255,.18)" font-size="8" font-family="Paperozi,sans-serif" font-weight="400" text-anchor="middle">광주</text>
+      <text x="380" y="260" fill="rgba(255,255,255,.18)" font-size="8" font-family="Paperozi,sans-serif" font-weight="400" text-anchor="middle">대구</text>
+      <text x="420" y="370" fill="rgba(255,255,255,.18)" font-size="8" font-family="Paperozi,sans-serif" font-weight="400" text-anchor="middle">부산</text>
+    </svg>
+
+    <!-- ─ INTERACTIVE MARKERS (HTML layer) ─ -->
+    <div id="mks" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></div>
+
+    <!-- ─ SITE POPUP ─ -->
+    <div class="spop" id="spop"></div>
+
+    <!-- ─ LEGEND ─ -->
+    <div class="mleg">
+      <div class="mleg-t">HEATMAP LEGEND</div>
+      <div class="lgbar"></div>
+      <div class="lgmarks">
+        <span class="lgm">안전</span>
+        <span class="lgm">관심31°</span>
+        <span class="lgm">주의33°</span>
+        <span class="lgm">경고35°</span>
+        <span class="lgm">위험38°</span>
+      </div>
+    </div>
+
+    <!-- ─ WORKER BADGE ─ -->
+    <div class="wkbadge">
+      <div style="font-size:8.5px;color:rgba(255,255,255,.3);margin-bottom:2px;">야외 작업 근로자</div>
+      <div style="font-family:var(--fm);font-size:18px;font-weight:700;color:var(--rw);" id="wcount">0</div>
+      <div style="font-size:7.5px;color:rgba(255,255,255,.2);">명 실시간 모니터링</div>
+    </div>
+  </div>
+  </div><!-- /card: map -->
+</div>
+
+<!-- ─ RIGHT PANEL ─ -->
+<div class="rp">
+
+  <!-- SECTION A: 실시간 알림 피드 -->
+  <div class="card af-sec">
+    <div class="sh">실시간 알림 피드
+      <span style="display:flex;align-items:center;gap:4px;font-size:8.5px;color:var(--rs);margin-left:4px;"><div class="livdot"></div>실시간 알림</span>
+      <span style="margin-left:auto;background:rgba(0,229,160,.1);color:var(--rs);font-size:8px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid rgba(0,229,160,.2);">● LIVE</span>
+    </div>
+    <div class="af" id="afeed"></div>
+  </div>
+
+  <!-- SECTION B: 위험 현장 TOP 5 -->
+  <div class="card t5s">
+    <div class="t5hdr">
+      <div class="t5title">위험 현장 TOP 5</div>
+      <div class="t5wc"><span style="font-family:var(--fm);color:var(--rw);font-size:8.5px;">근로자 <span id="t5wc">0</span>명</span></div>
+    </div>
+    <div style="font-size:8.5px;color:rgba(255,255,255,.25);padding:0 12px 5px;font-family:var(--fm);">오늘 위험도 TOP 5</div>
+    <div class="t5b" id="t5"></div>
+  </div>
+
+  <!-- SECTION C: 체감온도 트렌드 -->
+  <div class="card trnd">
+    <div class="trndh">
+      <div class="trndtitle">체감온도 트렌드</div>
+      <div style="font-size:8.5px;color:rgba(255,255,255,.35);font-family:var(--fm);">오늘 전국 평균 체감온도 추이</div>
+      <div class="pills" id="trendpills" style="margin-left:8px;">
+        <div class="pill on" style="font-size:8px;padding:2px 8px;">오늘</div>
+        <div class="pill" style="font-size:8px;padding:2px 8px;">주간</div>
+        <div class="pill" style="font-size:8px;padding:2px 8px;">월간</div>
+      </div>
+    </div>
+    <div class="cw"><canvas id="trchart"></canvas></div>
+  </div>
+</div>
+
+</div><!-- /mg -->
+
+<!-- ─ BOTTOM PANEL ─ -->
+<div class="bp">
+  <div class="card tls">
+    <div class="tlhdr">
+      <span class="tll">24시간 예보 타임라인</span>
+      <select class="ssite-sel" id="sitesel">
+        <option>현장별 시보</option>
+        <option>포스코 포항</option>
+        <option>현대제철 당진</option>
+        <option>삼성SDI 천안</option>
+        <option>LG화학 여수</option>
+        <option>SK에너지 울산</option>
+      </select>
+      <span class="dzone">▣ 14:00~17:00 고위험 시간대</span>
+    </div>
+    <div class="thl" id="thl"></div>
+    <div class="tg" id="tgrid"></div>
+  </div>
+  <div class="card recs">
+    <div class="recs-inner">
+    <div class="rh">오늘의 작업 권고 <span style="font-size:8px;color:rgba(255,255,255,.25);">AI 작업 권고</span></div>
+    <div class="rc cr">
+      <div class="rt" style="color:var(--rc);">● Critical red#</div>
+      <div class="rm">가장의 특색된 전국분의 현성의식의 폭염으로 전성실에 폭염의 의로 플래서의 체임의 결과의 하한의 하착 출시됩을 합니다.</div>
+    </div>
+    <div class="rc cw">
+      <div class="rt" style="color:var(--rw);">◐ Warm amber →</div>
+      <div class="rm">폭염의 특색 전국분의 전성도분 급등과 하행의 이라운한 적재 괴리됩에 현실됩의 전선됩의 됩니다.</div>
+    </div>
+    <div class="rc cn">
+      <div class="rt" style="color:var(--rn);">● Critical amber →</div>
+      <div class="rm">부한한된 경우합으로 현 담자서의 시대있서 폭염 급동과 슬픔의 대맞아요사 산업건 판반한의 파렴된 관련의 전시됩에 됩니다.</div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const SITES=[
+  {id:1,nm:"포스코 포항 제강",co:"포스코",ty:"제조",ct:"경북 포항",lx:"76%",ly:"49%",w:187,wbgt:41.2,ri:"위험",st:"작업중단"},
+  {id:2,nm:"현대제철 당진",co:"현대제철",ty:"제조",ct:"충남 당진",lx:"34%",ly:"35%",w:234,wbgt:39.8,ri:"위험",st:"작업중단"},
+  {id:3,nm:"삼성SDI 천안",co:"삼성SDI",ty:"제조",ct:"충남 천안",lx:"48%",ly:"40%",w:156,wbgt:38.5,ri:"위험",st:"작업중단"},
+  {id:4,nm:"LG화학 여수",co:"LG화학",ty:"제조",ct:"전남 여수",lx:"38%",ly:"70%",w:203,wbgt:37.1,ri:"경고",st:"단축작업"},
+  {id:5,nm:"현대건설 세종",co:"현대건설",ty:"건설",ct:"세종시",lx:"49%",ly:"43%",w:89,wbgt:36.4,ri:"경고",st:"단축작업"},
+  {id:6,nm:"SK에너지 울산",co:"SK이노베이션",ty:"제조",ct:"울산",lx:"78%",ly:"54%",w:312,wbgt:35.9,ri:"경고",st:"단축작업"},
+  {id:7,nm:"GS건설 광주",co:"GS건설",ty:"건설",ct:"광주",lx:"34%",ly:"63%",w:67,wbgt:35.2,ri:"경고",st:"단축작업"},
+  {id:8,nm:"롯데케미칼 대산",co:"롯데케미칼",ty:"제조",ct:"충남 서산",lx:"29%",ly:"35%",w:178,wbgt:34.6,ri:"주의",st:"정상작업"},
+  {id:9,nm:"한화 대전 물류",co:"한화",ty:"물류",ct:"대전",lx:"51%",ly:"45%",w:95,wbgt:34.1,ri:"주의",st:"정상작업"},
+  {id:10,nm:"포스코건설 인천",co:"포스코건설",ty:"건설",ct:"인천",lx:"32%",ly:"22%",w:142,wbgt:33.7,ri:"주의",st:"정상작업"},
+  {id:11,nm:"CJ대한통운 부산",co:"CJ대한통운",ty:"물류",ct:"부산",lx:"74%",ly:"68%",w:220,wbgt:33.2,ri:"주의",st:"정상작업"},
+  {id:12,nm:"현대차 울산공장",co:"현대자동차",ty:"제조",ct:"울산",lx:"80%",ly:"51%",w:445,wbgt:32.8,ri:"주의",st:"정상작업"},
+  {id:13,nm:"대림산업 전주",co:"대림산업",ty:"건설",ct:"전북 전주",lx:"38%",ly:"57%",w:78,wbgt:32.1,ri:"관심",st:"정상작업"},
+  {id:14,nm:"삼성물산 서울",co:"삼성물산",ty:"건설",ct:"서울",lx:"37%",ly:"19%",w:134,wbgt:31.5,ri:"관심",st:"정상작업"},
+  {id:15,nm:"LG물류 제주",co:"LG",ty:"물류",ct:"제주",lx:"41%",ly:"88%",w:45,wbgt:29.8,ri:"정상",st:"정상작업"},
+];
+const RC={위험:"#FF1744",경고:"#FF4444",주의:"#FF8C42",관심:"#F5C542",정상:"#00E5A0"};
+const BC={위험:{bg:"#FF1744",tx:"#fff"},경고:{bg:"#FF4444",tx:"#fff"},주의:{bg:"rgba(255,140,66,.18)",txc:"#FF8C42"},관심:{bg:"rgba(245,197,66,.15)",txc:"#F5C542"},정상:{bg:"rgba(0,229,160,.15)",txc:"#00E5A0"}};
+
+const ALERTS=[
+  {t:"14:28",ri:"위험",site:"포스코 포항 제강",msg:"체감온도 41.2°C 초과 — 즉시 조치 필요",cs:"cr"},
+  {t:"14:25",ri:"경고",site:"현대제철 당진",msg:"39.8°C 위험 단계 — 외부작업 전면 중단",cs:"cr"},
+  {t:"14:20",ri:"기록",site:"SK에너지 울산",msg:"폭염 작업 법정 기록 자동 저장 완료",cs:"cs"},
+  {t:"14:15",ri:"경고",site:"LG화학 여수",msg:"체감온도 35.8°C, 외부작업 단축 권고",cs:"cw"},
+  {t:"14:10",ri:"주의",site:"현대건설 세종",msg:"체감온도 33.2°C 주의 단계 진입",cs:"cn"},
+  {t:"14:05",ri:"해제",site:"SK하이닉스 이천",msg:"체감온도 정상 복귀 (30.1°C)",cs:"cs"},
+  {t:"13:58",ri:"위험",site:"삼성SDI 천안",msg:"38.5°C 위험 도달 — 즉각 조치 시행",cs:"cr"},
+];
+const BADGECOLS={cr:{bg:"#FF1744",tx:"#fff"},cw:{bg:"#FF8C42",tx:"#fff"},cn:{bg:"#F5C542",tx:"#000"},cs:{bg:"#00E5A0",tx:"#000"}};
+const NEW_ALERTS=[
+  {ri:"위험",site:"현대건설 부산",msg:"체감온도 38.9°C 위험 단계 도달",cs:"cr"},
+  {ri:"경고",site:"롯데물류 인천",msg:"체감온도 36.1°C 경고 단계 진입",cs:"cw"},
+];
+
+// ── CLOCK ──────────────────────────────────────────────────
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+  const n=new Date();
+  document.getElementById('clkdate').textContent=`${n.getFullYear()}.${p2(n.getMonth()+1)}.${p2(n.getDate())} ${DAYS[n.getDay()]}`;
+  document.getElementById('clktime').textContent=`${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
+}
+setInterval(tick,1000); tick();
+
+// ── COUNT-UP ───────────────────────────────────────────────
+function countUp(el,target,sfx='',dur=1100,dec=0){
+  const s=performance.now(),isF=dec>0||String(target).includes('.');
+  const tv=parseFloat(target);
+  (function fr(t){
+    const progress=Math.min((t-s)/dur,1),ease=1-Math.pow(1-progress,3);
+    el.textContent=(isF?(tv*ease).toFixed(dec):Math.round(tv*ease))+sfx;
+    if(progress<1)requestAnimationFrame(fr);
+  })(performance.now());
+}
+
+// ── DONUT ──────────────────────────────────────────────────
+function drawDonut(){
+  const cv=document.getElementById('donut'),ctx=cv.getContext('2d');
+  const data=[7,8,12,15,5],cols=['#FF1744','#FF8C42','#F5C542','#00E5A0','#2A2E38'];
+  const tot=data.reduce((a,b)=>a+b,0);
+  let sa=-Math.PI*0.5;
+  data.forEach((v,i)=>{
+    const a=v/tot*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(33,33);ctx.arc(33,33,30,sa,sa+a);ctx.closePath();
+    ctx.fillStyle=cols[i];ctx.fill();sa+=a;
+  });
+  ctx.beginPath();ctx.arc(33,33,21,0,Math.PI*2);
+  ctx.fillStyle='#0F1117';ctx.fill();
+}
+
+// ── GAUGE ──────────────────────────────────────────────────
+function drawGauge(val,max,col){
+  const cv=document.getElementById('gauge'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,72,72);
+  const cx=36,cy=42,r=28;
+  // track
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,Math.PI*2);
+  ctx.strokeStyle='#1E2128';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.stroke();
+  // fill
+  const endA=Math.PI+val/max*Math.PI;
+  const grad=ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+  grad.addColorStop(0,'#F5C542');grad.addColorStop(.5,'#FF8C42');grad.addColorStop(1,'#FF1744');
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,endA);
+  ctx.strokeStyle=grad;ctx.lineWidth=5.5;ctx.lineCap='round';ctx.stroke();
+  // value
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 13px Paperozi,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(val,cx,cy-4);
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='8px Paperozi,sans-serif';
+  ctx.fillText('/100',cx,cy+7);
+}
+
+// ── BAR CHART (7-day) ──────────────────────────────────────
+function drawBars(){
+  const cv=document.getElementById('barchart'),ctx=cv.getContext('2d');
+  const data=[4,6,8,9,11,14,12];
+  const dates=['7.29','7.30','7.31','8.1','8.2','8.3','8.4'];
+  const bw=12,gap=4,ox=2,oy=2;
+  const mx=Math.max(...data);
+  data.forEach((v,i)=>{
+    const h=(v/mx)*(cv.height-10);
+    const x=ox+i*(bw+gap);
+    const y=cv.height-h-oy;
+    const g=ctx.createLinearGradient(x,y,x,cv.height);
+    g.addColorStop(0,i===6?'#FF1744':'#FF8C42');
+    g.addColorStop(1,'rgba(255,140,66,.1)');
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.roundRect(x,y,bw,h,2);ctx.fill();
+  });
+}
+
+// ── SITE LIST ─────────────────────────────────────────────
+function buildSiteList(){
+  const cont=document.getElementById('slist');
+  const arr=[...SITES].sort((a,b)=>b.wbgt-a.wbgt);
+  cont.innerHTML=arr.map((s,i)=>{
+    const c=RC[s.ri];
+    const bc=BC[s.ri];
+    const bgStyle=bc.bg.startsWith('rgba')?`background:${bc.bg};color:${bc.txc};`:`background:${bc.bg};color:${bc.tx};`;
+    return `<div class="si${i===0?' on':''}" data-id="${s.id}" onclick="selectSite(${s.id},this)">
+      <div class="sbar" style="background:${c};${s.ri==='위험'?'box-shadow:0 0 4px '+c+';':''}"></div>
+      <div class="sinf">
+        <div class="sn">${s.nm}</div>
+        <div class="sloc">${s.ct} · ${s.ty}</div>
+      </div>
+      <span class="sbadge" style="${bgStyle}">${s.ri}</span>
+      <div class="swbgt" style="color:${c};">${s.wbgt}°</div>
+      <div class="sarr">→</div>
+    </div>`;
+  }).join('');
+}
+window.selectSite=function(id,el){
+  document.querySelectorAll('#slist .si').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  const s=SITES.find(x=>x.id===id);
+  if(s) showSitePopup(s,null,null);
+};
+
+// ── MARKERS ───────────────────────────────────────────────
+function buildMarkers(){
+  const cont=document.getElementById('mks');
+  cont.innerHTML=SITES.map(s=>{
+    const c=RC[s.ri];
+    const sz=Math.max(14,Math.min(24,12+s.w/25));
+    const isPulse=s.ri==='위험'||s.ri==='경고';
+    const isWarn=s.ri==='위험';
+    return `<div class="mkwrap" data-id="${s.id}"
+      style="position:absolute;left:${s.lx};top:${s.ly};transform:translate(-50%,-50%);
+             cursor:pointer;pointer-events:auto;z-index:10;"
+      onclick="onMarkerClick(event,${s.id})"
+      onmouseenter="onMarkerHover(event,${s.id})"
+      onmouseleave="onMarkerLeave()">
+      ${isPulse?`<div style="position:absolute;width:${sz+8}px;height:${sz+8}px;
+        border-radius:50%;background:${c};opacity:.22;top:50%;left:50%;
+        transform:translate(-50%,-50%);
+        animation:mkpulse ${isWarn?'1.3':'1.9'}s ease-out infinite;"></div>`:''}
+      ${isWarn?`<div style="position:absolute;width:${sz+18}px;height:${sz+18}px;
+        border-radius:50%;background:${c};opacity:.1;top:50%;left:50%;
+        transform:translate(-50%,-50%);animation:mkpulse 1.3s ease-out infinite .3s;"></div>`:''}
+      <div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${c};
+        display:flex;align-items:center;justify-content:center;position:relative;
+        border:2px solid rgba(255,255,255,.25);
+        box-shadow:0 0 ${isWarn?14:8}px ${c}66;
+        transition:transform .17s;font-size:8px;font-weight:800;
+        color:${s.ri==='관심'?'#000':'#fff'};">
+        ${s.ri==='위험'?'!':''}
+      </div>
+      <div style="position:absolute;top:100%;left:50%;transform:translateX(-50%);
+        white-space:nowrap;font-size:8.5px;font-family:'Paperozi',sans-serif;
+        font-weight:600;color:rgba(255,255,255,.8);
+        text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.9);
+        margin-top:2px;pointer-events:none;background:rgba(0,0,0,.35);
+        padding:1px 4px;border-radius:3px;">${s.nm.split(' ').slice(-1)[0]}</div>
+    </div>`;
+  }).join('');
+}
+
+const HOVER_TT=document.createElement('div');
+HOVER_TT.style.cssText='position:absolute;background:#0F1117;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 11px;font-size:10px;min-width:170px;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 8px 24px rgba(0,0,0,.7);';
+document.getElementById('mcon').appendChild(HOVER_TT);
+
+window.onMarkerHover=function(e,id){
+  const s=SITES.find(x=>x.id===id);
+  const c=RC[s.ri];
+  HOVER_TT.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+    <span style="background:${c};color:${s.ri==='관심'?'#000':'#fff'};font-size:8px;font-weight:700;padding:1px 6px;border-radius:5px;">${s.ri}</span>
+    <span style="font-size:11px;font-weight:700;">${s.nm}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;">
+    <div><div style="color:rgba(255,255,255,.35);">WBGT</div><div style="font-family:var(--fm);font-weight:700;color:${c};">${s.wbgt}°C</div></div>
+    <div><div style="color:rgba(255,255,255,.35);">근로자</div><div style="font-weight:700;">${s.w}명</div></div>
+    <div><div style="color:rgba(255,255,255,.35);">상태</div><div style="color:${s.st==='작업중단'?'#FF1744':s.st==='단축작업'?'#FF8C42':'#00E5A0'};font-weight:600;">${s.st}</div></div>
+    <div><div style="color:rgba(255,255,255,.35);">업종</div><div>${s.ty}</div></div>
+  </div>`;
+  const mr=document.getElementById('mcon').getBoundingClientRect();
+  let x=e.clientX-mr.left+14, y=e.clientY-mr.top-30;
+  if(x+190>mr.width) x-=200;
+  if(y<0) y=10;
+  HOVER_TT.style.left=x+'px';HOVER_TT.style.top=y+'px';HOVER_TT.style.opacity='1';
+};
+window.onMarkerLeave=function(){HOVER_TT.style.opacity='0';};
+
+// ── SITE POPUP ────────────────────────────────────────────
+let activePopupId=null;
+window.onMarkerClick=function(e,id){
+  e.stopPropagation();
+  if(activePopupId===id){closePop();return;}
+  const s=SITES.find(x=>x.id===id);
+  if(s) showSitePopup(s,e.clientX,e.clientY);
+};
+function showSitePopup(s,cx,cy){
+  activePopupId=s.id;
+  const c=RC[s.ri];
+  const isHighRisk=s.ri==='위험'||s.ri==='경고';
+  const miniTrend=Array.from({length:8},(_,i)=>{
+    const v=s.wbgt-Math.abs(i-6)*1.2+(Math.random()*.8-.4);
+    return Math.max(28,v).toFixed(1);
+  });
+  const pop=document.getElementById('spop');
+  pop.innerHTML=`
+    <div class="sptop">
+      <div>
+        <span class="spbadge" style="background:${c};color:${s.ri==='관심'?'#000':'#fff'};">${s.ri} 등급 하커</span>
+        <div class="spname">${s.nm}</div>
+        <div class="spco">${s.co} · ${s.ct}</div>
+      </div>
+      <div class="spcls" onclick="closePop()">✕</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;">
+      <span style="background:${c};color:${s.ri==='관심'?'#000':'#fff'};font-size:8px;font-weight:800;padding:2px 8px;border-radius:10px;">위험 등급 현황 ${s.ri.toUpperCase()}</span>
+    </div>
+    <div style="font-size:8.5px;color:rgba(255,255,255,.38);margin-bottom:7px;">
+      최고기온 ${(s.wbgt-3).toFixed(0)}°C / 습도 72% / 체감 ${s.wbgt}°C
+    </div>
+    <div class="spgrid">
+      <div class="spstat"><div class="spsv" style="color:var(--rw);">${(s.wbgt-3).toFixed(0)}°</div><div class="spsn">temp</div></div>
+      <div class="spstat"><div class="spsv" style="color:var(--rn);">72%</div><div class="spsn">tmp</div></div>
+      <div class="spstat"><div class="spsv" style="color:${c};">${s.wbgt}°</div><div class="spsn">WBGT</div></div>
+      <div class="spstat" style="grid-column:span 3;"><div style="font-size:8px;color:rgba(255,255,255,.35);">wind</div><div class="spsv" style="font-size:11px;color:rgba(255,255,255,.7);">1.2m/s · 동풍</div></div>
+    </div>
+    <div class="spchart">
+      <canvas id="spcanvas" width="190" height="52"></canvas>
+    </div>
+    <div class="spchecks">
+      <div style="font-size:8px;color:rgba(255,255,255,.3);margin-bottom:4px;font-weight:700;">오늘의 작업 보고</div>
+      ${isHighRisk
+        ?`<div class="spchk"><div class="spci" style="background:#00E5A0;color:#000;">✓</div><span>${s.st==='작업중단'?'14:00 외부작업 전면 중단 조치':'단축 작업 시행 중'}</span></div>
+           <div class="spchk"><div class="spci" style="background:#00E5A0;color:#000;">✓</div><span>15분 간격 수분 공급 실시</span></div>
+           <div class="spchk"><div class="spci" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);">○</div><span style="color:rgba(255,255,255,.38);">관리자 현장 순회 예정 (15:00)</span></div>`
+        :`<div class="spchk"><div class="spci" style="background:#00E5A0;color:#000;">✓</div><span>정상 운영 중 · 이상 없음</span></div>
+           <div class="spchk"><div class="spci" style="background:rgba(245,197,66,.2);color:#F5C542;">!</div><span style="color:rgba(255,255,255,.55);">10분 간격 온도 모니터링</span></div>`
+      }
+    </div>
+    <div class="spacts">
+      <div class="spact" onclick="closePop()">알림 발송</div>
+      <div class="spact" onclick="closePop()">작업중단 기록</div>
+      <div class="spact main" onclick="closePop()">리포트 보기</div>
+    </div>`;
+  pop.classList.add('vis');
+
+  // position popup
+  const mc=document.getElementById('mcon').getBoundingClientRect();
+  let px,py;
+  if(cx&&cy){
+    px=cx-mc.left+16; py=cy-mc.top-20;
+    if(px+235>mc.width) px=cx-mc.left-250;
+    if(py+380>mc.height) py=cy-mc.top-400;
+    if(py<5) py=5;
+  } else {
+    px=mc.width/2-110; py=mc.height/2-200;
+  }
+  pop.style.left=px+'px'; pop.style.top=py+'px';
+
+  // mini sparkline
+  setTimeout(()=>{
+    const cv=document.getElementById('spcanvas');
+    if(!cv) return;
+    const ctx=cv.getContext('2d');
+    const w=cv.width, h=cv.height;
+    const mn=Math.min(...miniTrend)-2, mx2=Math.max(...miniTrend)+2;
+    ctx.clearRect(0,0,w,h);
+    // threshold lines
+    [31,33,35,38].forEach(tv=>{
+      const ty2=h-(tv-mn)/(mx2-mn)*h;
+      if(ty2>0&&ty2<h){
+        ctx.strokeStyle='rgba(255,68,68,.2)';ctx.lineWidth=.6;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(0,ty2);ctx.lineTo(w,ty2);ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+    // area
+    const pts=miniTrend.map((v,i)=>[i/(miniTrend.length-1)*w, h-(parseFloat(v)-mn)/(mx2-mn)*h]);
+    ctx.beginPath();ctx.moveTo(pts[0][0],h);
+    pts.forEach(pt=>ctx.lineTo(pt[0],pt[1]));
+    ctx.lineTo(pts[pts.length-1][0],h);ctx.closePath();
+    const grd=ctx.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'rgba(255,140,66,.3)');grd.addColorStop(1,'rgba(255,140,66,.02)');
+    ctx.fillStyle=grd;ctx.fill();
+    // line
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    pts.forEach(pt=>ctx.lineTo(pt[0],pt[1]));
+    ctx.strokeStyle='#FF8C42';ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.stroke();
+    // numbers
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='7px Paperozi,sans-serif';
+    ctx.textAlign='right';ctx.fillText(mx2.toFixed(0)+'°',w,10);
+    ctx.fillText(mn.toFixed(0)+'°',w,h-2);
+    const labels=['00:00','06:00','12:00','18:00','24:00'];
+    ctx.textAlign='left';ctx.font='6.5px Paperozi,sans-serif';
+    [0,2,4,6,8].filter(i=>i<miniTrend.length).forEach((di,li)=>{
+      if(pts[di]) ctx.fillText(labels[li]||'',pts[di][0],h-1);
+    });
+  },50);
+}
+function closePop(){
+  activePopupId=null;
+  document.getElementById('spop').classList.remove('vis');
+}
+document.getElementById('mcon').addEventListener('click',function(e){
+  if(!e.target.closest('.spop')&&!e.target.closest('.mkwrap')) closePop();
+});
+
+// ── PULSE ANIMATION ────────────────────────────────────────
+const pStyle=document.createElement('style');
+pStyle.textContent=`@keyframes mkpulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.6}70%{transform:translate(-50%,-50%) scale(2.6);opacity:0}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}}`;
+document.head.appendChild(pStyle);
+
+// ── ALERT FEED ────────────────────────────────────────────
+let alertsArr=[...ALERTS], newIdx=0;
+function renderAlerts(){
+  const f=document.getElementById('afeed');
+  f.innerHTML=alertsArr.map((a,i)=>{
+    const bc=BADGECOLS[a.cs]||{bg:'#2A2E38',tx:'#fff'};
+    return `<div class="ai${i===0?' new':''}">
+      <div class="atime">${a.t||nowT()}</div>
+      <span class="abg" style="background:${bc.bg};color:${bc.tx};">${a.ri}</span>
+      <div class="acon">
+        <div class="asite">${a.site}</div>
+        <div class="amsg">${a.msg}</div>
+      </div>
+      <div class="abtn">조치기록하기</div>
+    </div>`;
+  }).join('');
+}
+function nowT(){const n=new Date();return p2(n.getHours())+':'+p2(n.getMinutes());}
+function addAlert(){
+  const a=NEW_ALERTS[newIdx%NEW_ALERTS.length];newIdx++;
+  alertsArr.unshift({...a,t:nowT()});
+  if(alertsArr.length>9) alertsArr.pop();
+  renderAlerts();
+}
+
+// ── TOP 5 ─────────────────────────────────────────────────
+function renderTop5(){
+  const cont=document.getElementById('t5');
+  const top=[...SITES].sort((a,b)=>b.wbgt-a.wbgt).slice(0,5);
+  const mx=top[0].wbgt;
+  const totalW=top.reduce((a,s)=>a+s.w,0);
+  document.getElementById('t5wc').textContent=totalW.toLocaleString();
+  cont.innerHTML=top.map(s=>`
+    <div class="t5i">
+      <div class="t5n" title="${s.nm}">${s.nm}</div>
+      <div class="t5tr"><div class="t5f" data-w="${(s.wbgt/mx*100).toFixed(0)}"
+        style="background:linear-gradient(90deg,${RC[s.ri]},${RC[s.ri]}88);"></div></div>
+      <div class="t5v" style="color:${RC[s.ri]};">${s.wbgt}°</div>
+    </div>`).join('');
+  setTimeout(()=>{
+    cont.querySelectorAll('.t5f').forEach(el=>{el.style.width=el.dataset.w+'%';});
+  },800);
+}
+
+// ── TREND CHART ───────────────────────────────────────────
+let trendChart=null;
+function buildTrend(){
+  const labels=[], vals=[], fcast=[];
+  for(let h=0;h<=23;h++){
+    labels.push(p2(h)+':00');
+    const v=parseFloat((26+14*Math.exp(-Math.pow((h-14),2)/22)).toFixed(1));
+    vals.push(h<=14?v:null);
+    fcast.push(h>=14?v:null);
+  }
+  trendChart=new Chart(document.getElementById('trchart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {data:vals,borderColor:'#FF8C42',backgroundColor:'rgba(255,140,66,.12)',
+       fill:true,tension:.42,borderWidth:2.5,pointRadius:0,pointHoverRadius:4},
+      {data:fcast,borderColor:'rgba(255,140,66,.45)',backgroundColor:'rgba(255,140,66,.04)',
+       fill:true,tension:.42,borderWidth:1.5,borderDash:[5,4],pointRadius:0}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:'#161920',borderColor:'#252930',borderWidth:1,
+          titleColor:'rgba(255,255,255,.4)',bodyColor:'#FF8C42',padding:8,
+          titleFont:{family:'Paperozi',size:9},bodyFont:{family:'Paperozi',size:11,weight:'700'},
+          callbacks:{label:c=>c.parsed.y!=null?c.parsed.y.toFixed(1)+'°C':'--'}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(37,41,48,.5)'},border:{color:'#252930'},
+           ticks:{color:'rgba(255,255,255,.18)',font:{family:'Paperozi',size:8},maxTicksLimit:6,maxRotation:0}},
+        y:{min:24,max:45,grid:{color:'rgba(37,41,48,.5)'},border:{color:'#252930'},
+           ticks:{color:'rgba(255,255,255,.18)',font:{family:'Paperozi',size:8},callback:v=>v+'°'}}
+      }
+    },
+    plugins:[{id:'thr',beforeDraw(ch){
+      const{ctx,chartArea:{left,right},scales:{y}}=ch;
+      [{v:31,c:'rgba(245,197,66,.5)',l:'관심'},{v:33,c:'rgba(255,140,66,.5)',l:'주의'},
+       {v:35,c:'rgba(255,68,68,.6)',l:'경고'},{v:38,c:'rgba(255,23,68,.8)',l:'위험'}].forEach(t=>{
+        const yp=y.getPixelForValue(t.v);
+        ctx.save();ctx.strokeStyle=t.c;ctx.lineWidth=.8;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(left,yp);ctx.lineTo(right,yp);ctx.stroke();
+        ctx.fillStyle=t.c;ctx.font='7.5px Paperozi';ctx.textAlign='right';
+        ctx.fillText(t.l,right,yp-2);ctx.restore();
+       });
+      // annotation: peak
+      try{
+        const xp=ch.scales.x.getPixelForValue('14:00'),yp2=y.getPixelForValue(41.2);
+        ctx.save();ctx.fillStyle='rgba(255,23,68,.8)';ctx.font='bold 8px sans-serif';
+        ctx.textAlign='left';ctx.fillText('오늘 최고 41.2°C (14:20)',xp+4,yp2-5);
+        ctx.beginPath();ctx.arc(xp,yp2,3,0,Math.PI*2);ctx.fillStyle='#FF1744';ctx.fill();
+        ctx.restore();
+      }catch(e){}
+    }}]
+  });
+}
+
+// ── TIMELINE ─────────────────────────────────────────────
+function buildTimeline(){
+  const hours=['06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22'];
+  document.getElementById('thl').innerHTML=hours.map(h=>`<div class="thrl">${h}</div>`).join('');
+  const sites=SITES.slice(0,5);
+  document.getElementById('tgrid').innerHTML=sites.map(s=>{
+    const cells=hours.map(h=>{
+      const hn=parseInt(h);
+      const d=Math.abs(hn-14);
+      const v=s.wbgt-d*1.05+(Math.random()*.4-.2);
+      let col,op;
+      if(v>=38){col='#FF1744';op=.9;}
+      else if(v>=35){col='#FF4444';op=.8;}
+      else if(v>=33){col='#FF8C42';op=.75;}
+      else if(v>=31){col='#F5C542';op=.7;}
+      else{col='#00E5A0';op=.55;}
+      const isCur=hn===14;
+      const isDanger=hn>=14&&hn<=17;
+      return `<div class="tc"
+        style="background:${col};opacity:${hn>14?op*.5:op};
+               ${isCur?'outline:1.5px solid rgba(255,255,255,.6);outline-offset:-1px;':''}
+               ${isDanger&&hn!==14?'background:'+col+';':''}"
+        title="${h}:00 · WBGT ${v.toFixed(1)}°C"></div>`;
+    }).join('');
+    return `<div class="trow">
+      <div class="tsn">${s.nm}</div>
+      <div class="tcs">${cells}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── RING ANIMATION ─────────────────────────────────────────
+function animRing(pct){
+  const circ=144.5;
+  setTimeout(()=>{
+    document.getElementById('cring').style.strokeDashoffset=(circ-pct/100*circ).toFixed(2);
+    document.getElementById('cpct').textContent=pct.toFixed(0)+'%';
+  },900);
+}
+
+// ── FILTER PILLS ──────────────────────────────────────────
+function bindPills(id){
+  document.getElementById(id)?.querySelectorAll('.pill').forEach(p=>{
+    p.onclick=function(){
+      document.getElementById(id).querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+      this.classList.add('on');
+    };
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  drawDonut(); drawGauge(82,100,'#F5C542'); drawBars();
+  buildSiteList(); buildMarkers(); renderAlerts(); renderTop5(); buildTrend(); buildTimeline();
+
+  // count-up
+  setTimeout(()=>{
+    countUp(document.getElementById('k1'),7,'',900);
+    countUp(document.getElementById('k2'),'37.4','',1100,1);
+    document.querySelector('#k2').nextElementSibling;
+    countUp(document.getElementById('k4'),'94.7','%',1100,1);
+    document.getElementById('k4sub').textContent='47개 현장 중 44개 기록 완료';
+    const pct=(37.4-28)/(44-28)*100;
+    document.getElementById('thfill').style.width=pct.toFixed(0)+'%';
+    document.getElementById('thtick').style.left=pct.toFixed(0)+'%';
+    document.getElementById('thtick').style.background='rgba(255,255,255,.8)';
+    animRing(94.7);
+    countUp(document.getElementById('wcount'),SITES.reduce((a,s)=>a+s.w,0),'',1300);
+  },350);
+
+  // live alerts
+  setInterval(addAlert,11000);
+
+  // pills
+  ['fpills','tpills','trendpills'].forEach(bindPills);
+
+  // nav tabs
+  document.querySelectorAll('.ntab').forEach(t=>{
+    t.onclick=function(){document.querySelectorAll('.ntab').forEach(x=>x.classList.remove('on'));this.classList.add('on');};
+  });
+
+  // search
+  document.getElementById('srch').addEventListener('input',function(){
+    const q=this.value.toLowerCase();
+    document.querySelectorAll('#slist .si').forEach(el=>{
+      el.style.display=el.querySelector('.sn').textContent.toLowerCase().includes(q)?'':'none';
+    });
+  });
+});
+</script>
+</body>
+</html>
